@@ -153,8 +153,8 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
             claimed: false,
             claimedDate: null,
             estimateRef: est.number,
-            discountEnabled: est.discountEnabled || false,
-            discountPercent: est.discountPercent || 15
+            discountEnabled: false,
+            discountPercent: 15
           }
         ],
         nextInvoiceNo: prev.nextInvoiceNo + 1,
@@ -197,8 +197,7 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
           return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price } : item;
         });
         notes = est.notes;
-        discountEnabled = est.discountEnabled || false;
-        discountPercent = est.discountPercent || 15;
+        // Discount defaults to disabled for all copies
       } else if (mode === 'patient') {
         // Copy patient info only
         clientId = est.clientId;
@@ -210,8 +209,7 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
         medicalAidName = est.medicalAidName;
         medicalAidNumber = est.medicalAidNumber;
         lang = est.lang;
-        discountEnabled = est.discountEnabled || false;
-        discountPercent = est.discountPercent || 15;
+        // Discount defaults to disabled for all copies
       } else if (mode === 'detail') {
         // Copy line items only
         refreshedItems = est.items.map(item => {
@@ -219,8 +217,7 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
           return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price } : item;
         });
         notes = est.notes;
-        discountEnabled = est.discountEnabled || false;
-        discountPercent = est.discountPercent || 15;
+        // Discount defaults to disabled for all copies
       }
 
       const newTotal = refreshedItems.reduce((s, i) => s + (parseFloat(String(i.qty)) || 0) * (parseFloat(String(i.price)) || 0), 0);

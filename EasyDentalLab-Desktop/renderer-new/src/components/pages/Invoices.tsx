@@ -184,8 +184,7 @@ export function Invoices({ data, setData, openFormOnMount, onFormOpened }: Invoi
           return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price } : item;
         });
         notes = inv.notes;
-        discountEnabled = inv.discountEnabled || false;
-        discountPercent = inv.discountPercent || 15;
+        // Discount defaults to disabled for all copies
       } else if (mode === 'patient') {
         // Copy patient info only
         clientId = inv.clientId;
@@ -197,8 +196,7 @@ export function Invoices({ data, setData, openFormOnMount, onFormOpened }: Invoi
         medicalAidName = inv.medicalAidName;
         medicalAidNumber = inv.medicalAidNumber;
         lang = inv.lang;
-        discountEnabled = inv.discountEnabled || false;
-        discountPercent = inv.discountPercent || 15;
+        // Discount defaults to disabled for all copies
       } else if (mode === 'detail') {
         // Copy line items only
         refreshedItems = inv.items.map(item => {
@@ -206,8 +204,7 @@ export function Invoices({ data, setData, openFormOnMount, onFormOpened }: Invoi
           return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price } : item;
         });
         notes = inv.notes;
-        discountEnabled = inv.discountEnabled || false;
-        discountPercent = inv.discountPercent || 15;
+        // Discount defaults to disabled for all copies
       }
 
       const newTotal = refreshedItems.reduce((s, i) => s + (parseFloat(String(i.qty)) || 0) * (parseFloat(String(i.price)) || 0), 0);
