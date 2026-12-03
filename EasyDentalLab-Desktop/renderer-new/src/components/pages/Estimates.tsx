@@ -3,7 +3,7 @@ import type { AppData, Estimate } from '../../types';
 import { Button, Modal, ConfirmModal, CopyModal, Input, Select } from '../ui';
 import type { CopyMode } from '../ui/CopyModal';
 import { EstimateForm } from '../forms/EstimateForm';
-import { fmt, fmtDate, genId, today } from '../../utils/helpers';
+import { fmt, fmtDate, genId, today, descForLang } from '../../utils/helpers';
 import { printDocument, savePDFDocument, whatsappDocument } from '../../utils/document';
 import { ICO, SvgIcon } from '../../utils/icons';
 
@@ -119,10 +119,11 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
   // Convert estimate to invoice
   const toInvoice = (est: Estimate) => {
     setData(prev => {
-      // Refresh prices from current tariffs
+      // Refresh prices and descriptions (using estimate's language) from current tariffs
+      const estLang = est.lang || 'en';
       const refreshedItems = est.items.map(item => {
         const tariff = prev.tariffs.find(t => t.code === item.code);
-        return tariff ? { ...item, tariffCode: tariff.tariffCode || tariff.code, price: tariff.price } : item;
+        return tariff ? { ...item, tariffCode: tariff.tariffCode || tariff.code, price: tariff.price, description: descForLang(tariff, estLang) } : item;
       });
 
       const newTotal = refreshedItems.reduce((s, i) => s + (parseFloat(String(i.qty)) || 0) * (parseFloat(String(i.price)) || 0), 0);
@@ -176,14 +177,14 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
       let memberName = '';
       let medicalAidName = '';
       let medicalAidNumber = '';
-      let lang = est.lang;
+      let lang: 'en' | 'af' = 'en'; // Always default to English on copy
       let refreshedItems: any[] = [];
       let notes = '';
       let discountEnabled = false;
       let discountPercent = 15;
 
       if (mode === 'all') {
-        // Copy everything with current prices
+        // Copy everything with current prices and English descriptions
         clientId = est.clientId;
         clientName = est.clientName;
         patientTitle = est.patientTitle;
@@ -194,12 +195,12 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
         medicalAidNumber = est.medicalAidNumber;
         refreshedItems = est.items.map(item => {
           const tr = prev.tariffs.find(t => t.code === item.code);
-          return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price } : item;
+          return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price, description: descForLang(tr, 'en') } : item;
         });
         notes = est.notes;
         // Discount defaults to disabled for all copies
       } else if (mode === 'patient') {
-        // Copy patient info only
+        // Copy patient info only, language always defaults to English
         clientId = est.clientId;
         clientName = est.clientName;
         patientTitle = est.patientTitle;
@@ -208,13 +209,12 @@ export function Estimates({ data, setData, openFormOnMount, onFormOpened }: Esti
         memberName = est.memberName;
         medicalAidName = est.medicalAidName;
         medicalAidNumber = est.medicalAidNumber;
-        lang = est.lang;
         // Discount defaults to disabled for all copies
       } else if (mode === 'detail') {
-        // Copy line items only
+        // Copy line items only with English descriptions
         refreshedItems = est.items.map(item => {
           const tr = prev.tariffs.find(t => t.code === item.code);
-          return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price } : item;
+          return tr ? { ...item, tariffCode: tr.tariffCode || tr.code, price: tr.price, description: descForLang(tr, 'en') } : item;
         });
         notes = est.notes;
         // Discount defaults to disabled for all copies
